@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -131,7 +132,7 @@
       videoFile: "./background.mp4", // 영상 변경시 여기!!!
 
       modelSize: 3.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (마커 버전과 같은 방식)
-      eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!! 
+      eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!!
       lift: 0.3,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
 
       panelWidth: 1.0,      // 이미지/영상 가로 길이(m)
@@ -154,6 +155,18 @@
     let rawAccuracy = null;     // 필터 전 GPS 오차 (화면 표시용)
     let started = false;
     let starting = false;
+
+    // 한 손가락 회전
+    // 두 손가락 확대 / 축소 + 위치 이동
+    const activePointers = new Map();
+
+    let previousX = 0;
+    let previousY = 0;
+
+    let pinchStartDistance = 0;
+    let pinchStartScale = 1;
+
+    const ROTATION_SPEED = 0.01;
 
     const gltfLoader = new GLTFLoader();
     const textureLoader = new THREE.TextureLoader();
@@ -267,7 +280,7 @@
       videoState.video = video;
 
       video.addEventListener("loadedmetadata", () => {
-        if (videoState.video !== video) return;           
+        if (videoState.video !== video) return;
         if (!video.videoWidth || !video.videoHeight) {
           entry.fail.video = true;
           clearVideo();
@@ -350,19 +363,19 @@
     }
 
     function addEntry(o) {
-      const root = new THREE.Group();      
-      const content = new THREE.Group();   
+      const root = new THREE.Group();
+      const content = new THREE.Group();
       content.position.y = -cfg.eyeHeight;
       root.add(content);
 
-      const panels = new THREE.Group();   
+      const panels = new THREE.Group();
       content.add(panels);
 
       const entry = {
         o, root, content, panels,
         imagePlane: null, imgH: 0,
         videoPlane: null, videoH: 0,
-        hasModel: false,                   
+        hasModel: false,
         disposed: false,
         fail: { model: false, image: false, video: false }
       };
@@ -569,3 +582,4 @@
   </script>
 </body>
 </html>
+
